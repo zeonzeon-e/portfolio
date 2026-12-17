@@ -1,28 +1,88 @@
 'use strict';
 
-// Accessible tabs: one tab stop, automatic activation with arrows/Home/End.
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-function activateTab(tab) {
-  tabs.forEach(item => {
-    const active = item === tab;
-    item.setAttribute('aria-selected', String(active));
-    item.tabIndex = active ? 0 : -1;
-    document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+// Explicit project registry, rendered without discovery or a build step.
+function renderProjectIndex(projects) {
+  const index = document.getElementById('project-index');
+  index.replaceChildren(...projects.map((project, position) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = project.href;
+    const number = document.createElement('span');
+    number.className = 'index-number';
+    number.textContent = String(position + 1).padStart(2, '0');
+    const thumb = document.createElement('img');
+    thumb.className = 'index-thumb';
+    thumb.src = project.cover;
+    thumb.alt = '';
+    thumb.loading = 'lazy';
+    const titleGroup = document.createElement('span');
+    const title = document.createElement('span');
+    title.className = 'index-title';
+    title.textContent = project.title;
+    const summary = document.createElement('span');
+    summary.className = 'index-summary';
+    summary.textContent = project.summary;
+    titleGroup.append(title, summary);
+    const category = document.createElement('span');
+    category.className = 'index-category';
+    category.textContent = project.category;
+    const year = document.createElement('span');
+    year.className = 'index-year';
+    year.textContent = project.year;
+    const arrow = document.createElement('span');
+    arrow.className = 'index-arrow';
+    arrow.textContent = '↗';
+    arrow.setAttribute('aria-hidden', 'true');
+    link.append(number, thumb, titleGroup, category, year, arrow);
+    item.append(link);
+    return item;
+  }));
+  document.querySelectorAll('[data-project-count]').forEach(count => {
+    count.textContent = String(projects.length).padStart(2, '0');
   });
 }
-tabs.forEach((tab, index) => {
-  tab.addEventListener('click', () => activateTab(tab));
-  tab.addEventListener('keydown', event => {
-    let target;
-    if (event.key === 'ArrowRight') target = (index + 1) % tabs.length;
-    if (event.key === 'ArrowLeft') target = (index - 1 + tabs.length) % tabs.length;
-    if (event.key === 'Home') target = 0;
-    if (event.key === 'End') target = tabs.length - 1;
-    if (target !== undefined) {
-      event.preventDefault();
-      activateTab(tabs[target]);
-      tabs[target].focus();
-    }
+renderProjectIndex(window.portfolioProjects ?? []);
+
+// Finite, user-directed screen composition; native buttons keep keyboard support.
+const preview = document.getElementById('work-preview');
+const previewButtons = [...document.querySelectorAll('[data-preview]')];
+preview.classList.add('is-entering');
+preview.addEventListener('animationend', event => {
+  if (event.animationName === 'mobile-settle') preview.classList.remove('is-entering');
+});
+previewButtons.forEach(button => button.addEventListener('click', () => {
+  preview.classList.remove('is-entering');
+  preview.dataset.view = button.dataset.preview;
+  previewButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  document.getElementById('preview-status').textContent = button.dataset.preview === 'mobile'
+    ? '모바일 화면 중심으로 보기' : 'PC 화면 중심으로 보기';
+}));
+
+// Accessible tabs: one tab stop, automatic activation with arrows/Home/End.
+document.querySelectorAll('[role="tablist"]').forEach(tablist => {
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  function activateTab(tab) {
+    tabs.forEach(item => {
+      const active = item === tab;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+    });
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', event => {
+      let target;
+      if (event.key === 'ArrowRight') target = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') target = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') target = 0;
+      if (event.key === 'End') target = tabs.length - 1;
+      if (target !== undefined) {
+        event.preventDefault();
+        activateTab(tabs[target]);
+        tabs[target].focus();
+      }
+    });
   });
 });
 
@@ -109,12 +169,14 @@ byId('restart').addEventListener('click', restart);
 byId('complete-restart').addEventListener('click', restart);
 renderSurvey();
 
-// Approved image gallery extension. Empty until approved captures/exports exist.
-const project = window.portfolioProjects?.find(item => item.id === 'sbcx');
-if (project?.gallery.length) {
+// Approved image gallery; source metadata stays with each image.
+window.portfolioProjects?.forEach(project => {
+  const mount = [...document.querySelectorAll('[data-project-gallery]')]
+    .find(item => item.dataset.projectGallery === project.id);
+  if (!mount || !project.gallery?.length) return;
   const gallery = document.createElement('div');
   gallery.className = 'gallery';
-  gallery.setAttribute('aria-label', 'SBCX 프로젝트 화면');
+  gallery.setAttribute('aria-label', `${project.title} 화면`);
   project.gallery.forEach(asset => {
     const figure = document.createElement('figure');
     const image = document.createElement('img');
@@ -136,8 +198,8 @@ if (project?.gallery.length) {
   });
   const heading = document.createElement('h3');
   heading.className = 'gallery-heading';
-  heading.textContent = '실제 화면, 로컬에서 살펴보기';
+  heading.textContent = project.galleryTitle ?? '프로젝트 화면';
   const note = document.createElement('p');
-  note.textContent = 'SBCX 본조사 앱을 별도로 실행해 촬영했습니다. 화면 구조는 실제 UI이며, 내용은 공개 촬영용 샘플입니다. 외부 서비스 연결과 응답 저장 기능은 비활성화했습니다. 이미지를 누르면 원본을 새 탭에서 볼 수 있습니다.';
-  document.querySelector('.project-facts').after(heading, note, gallery);
-}
+  note.textContent = project.galleryNote ?? '이미지를 누르면 원본이 새 탭에서 열립니다.';
+  mount.replaceChildren(heading, note, gallery);
+});
