@@ -5,11 +5,16 @@ window.portfolioProjects = [{
   title: 'SBCX 브랜드 인식 조사 플랫폼',
   period: '2026.11.05 — 2026.12.03',
   year: '2026',
-  category: '조사 플랫폼',
-  summary: '설문 · 관리자 도구 · 분석 화면',
+  category: '연구 운영 도구',
+  summary: '관리자 도구 · 설문 운영 · 분석 화면',
   href: '#case-study',
-  cover: './assets/sbcx/local-survey-desktop.png',
-  galleryTitle: 'PC와 모바일',
+  cover: './assets/sbcx/local-admin-overview.png',
+  adminViews: [
+    { id: 'overview', label: '개요', status: '개요 — 목표와 모집 현황', href: '#admin-monitor', src: './assets/sbcx/local-admin-overview.png' },
+    { id: 'questions', label: '문항', status: '문항 — 편집, 미리보기, 게시', href: '#admin-prepare', src: './assets/sbcx/local-admin-questions.png' },
+    { id: 'groups', label: '집단 · 자극물', status: '집단 · 자극물 — 조건과 배정 설정', href: '#admin-prepare', src: './assets/sbcx/local-admin-groups.png' }
+  ],
+  galleryTitle: '한 문항씩 전달되는 화면',
   galleryNote: '본조사 앱을 로컬에서 실행한 화면입니다. 문항은 촬영용 가상 내용이며, 외부 연결과 응답 저장은 껐습니다. 이미지를 누르면 원본이 새 탭에서 열립니다.',
   caseStudy: 'https://github.com/zeonzeon-e/portfolio/blob/main/projects/sbcx/README.md',
   gallery: [

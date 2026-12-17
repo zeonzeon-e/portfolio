@@ -46,16 +46,26 @@ renderProjectIndex(window.portfolioProjects ?? []);
 // Finite, user-directed screen composition; native buttons keep keyboard support.
 const preview = document.getElementById('work-preview');
 const previewButtons = [...document.querySelectorAll('[data-preview]')];
+const adminViews = window.portfolioProjects?.find(project => project.id === 'sbcx')?.adminViews ?? [];
 preview.classList.add('is-entering');
 preview.addEventListener('animationend', event => {
-  if (event.animationName === 'mobile-settle') preview.classList.remove('is-entering');
+  if (event.animationName === 'admin-settle') preview.classList.remove('is-entering');
 });
 previewButtons.forEach(button => button.addEventListener('click', () => {
+  const view = adminViews.find(item => item.id === button.dataset.preview);
+  if (!view) return;
   preview.classList.remove('is-entering');
-  preview.dataset.view = button.dataset.preview;
+  preview.dataset.view = view.id;
   previewButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-  document.getElementById('preview-status').textContent = button.dataset.preview === 'mobile'
-    ? '모바일 화면 중심으로 보기' : 'PC 화면 중심으로 보기';
+  preview.querySelectorAll('[data-admin-screen]').forEach(image => {
+    const active = image.dataset.adminScreen === view.id;
+    image.classList.toggle('is-active', active);
+    image.setAttribute('aria-hidden', String(!active));
+  });
+  document.getElementById('preview-status').textContent = view.status;
+  const detail = document.getElementById('preview-detail');
+  detail.href = view.href;
+  detail.querySelector('span').textContent = `${view.label} 설명 읽기 ↗`;
 }));
 
 // Accessible tabs: one tab stop, automatic activation with arrows/Home/End.

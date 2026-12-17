@@ -24,7 +24,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory docs
 
 `http://127.0.0.1:4173`에서 확인합니다. 외부 폰트, 분석 스크립트, 응답 수집 서비스는 사용하지 않습니다. 3문항 체험은 가상 문항으로 구성되며 선택 내용은 브라우저 메모리에서만 유지됩니다.
 
-- `docs/index.html`: 대표 작업 미리보기와 사례 상세. 첫 화면은 현재 대표 작업인 SBCX의 실제 로컬 캡처를 사용합니다.
+- `docs/index.html`: 대표 작업 미리보기와 사례 상세. 첫 화면은 SBCX 관리자 컴포넌트의 실제 로컬 캡처를 사용합니다. 관리자 준비·운영·분석이 중심이며 참여자 화면과 데모는 보조 섹션에 있습니다.
 - `docs/data/projects.js`: 작업 목록과 공개 승인된 갤러리 이미지. 목록 번호와 개수는 등록된 배열을 기준으로 표시됩니다.
 - `docs/assets/`: 스타일, 인터랙션, 프로젝트별 자산. [SBCX 이미지 추가 안내](docs/assets/sbcx/README.md).
 - `projects/sbcx/README.md`: 기존 공개 사례 원문. 웹사이트의 사실 확인 기준입니다.
@@ -35,6 +35,6 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory docs
 
 1. `projects/<id>/README.md`에 사례를 쓰고, 공개 승인된 이미지를 `docs/assets/<id>/`에 둡니다.
 2. `docs/data/projects.js` 배열에 `id`, `title`, `year`, `category`, `summary`, `href`, `cover`, `caseStudy`, `gallery`를 추가합니다. `href`는 직접 작성한 상세 페이지 또는 상세 섹션의 앵커를 가리킵니다. 이미지 경로는 `./assets/<id>/...` 형식입니다.
-3. 상세 섹션이 필요하면 `index.html`의 사례 구조를 재사용하고 고유한 ID와 탭 연결을 지정합니다. `<div data-project-gallery="<id>"></div>`를 두면 해당 메타데이터의 `gallery`가 표시되며, `galleryTitle`과 `galleryNote`로 표제와 출처 설명을 지정할 수 있습니다. 대표 작업을 바꿀 때는 첫 화면 이미지·캡션·사례 링크도 함께 바꿉니다.
+3. 상세 섹션이 필요하면 `index.html`의 사례 구조를 재사용하고 고유한 ID와 탭 연결을 지정합니다. `<div data-project-gallery="<id>"></div>`를 두면 해당 메타데이터의 `gallery`가 표시되며, `galleryTitle`과 `galleryNote`로 표제와 출처 설명을 지정할 수 있습니다. 현재 대표 작업의 `adminViews`는 첫 화면 메뉴별 `id`, `label`, `status`, `href`, `src`를 정합니다. 대표 작업을 바꿀 때는 첫 화면 이미지·버튼·캡션·사례 링크도 함께 바꿉니다.
 
-명시적으로 배열에 등록한 작업만 목록에 표시합니다. 저장소나 폴더를 자동 탐색해 공개하는 기능은 없습니다. PC·모바일 미리보기 버튼은 실제 이미지의 배치를 전환하며 키보드 Tab과 Enter/Space로 사용할 수 있습니다. 진입 모션은 한 번만 실행하고, 모션 감소 설정에서는 진입과 전환 애니메이션을 모두 생략합니다.
+명시적으로 배열에 등록한 작업만 목록에 표시합니다. 저장소나 폴더를 자동 탐색해 공개하는 기능은 없습니다. 관리자 대표 화면 버튼은 ‘개요 / 문항 / 집단 · 자극물’의 캡처와 설명 링크를 전환하며 키보드 Tab과 Enter/Space로 사용할 수 있습니다. 실제 관리자 조작을 실행하는 데모가 아닙니다. 진입 모션은 한 번만 실행하고, 모션 감소 설정에서는 진입과 전환 애니메이션을 모두 생략합니다.
